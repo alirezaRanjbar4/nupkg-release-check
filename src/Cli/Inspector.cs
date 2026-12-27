@@ -61,7 +61,8 @@ public static class Inspector
             var directories = new HashSet<string>(StringComparer.Ordinal) { "" };
             foreach (var entry in archive.Entries)
             {
-                var name = entry.FullName.TrimEnd('/');
+                // Strip one directory marker only. A second slash represents an empty segment.
+                var name = entry.FullName.EndsWith('/') ? entry.FullName[..^1] : entry.FullName;
                 if (!SafeArchivePath(name) || !allPaths.Add(name))
                     Error("NRC001", entry.FullName, "Unsafe, duplicate or case-colliding archive path.");
                 else
@@ -76,6 +77,11 @@ public static class Inspector
                     }
                 }
             }
+            // ZIPs often omit directory entries. Check the inferred parents after seeing every file.
+            var directoryNames = directories.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in files.Keys)
+                if (directoryNames.Contains(name))
+                    Error("NRC001", name, "A file also serves as a directory for another archive entry.");
             if (findings.Count > 0) return Report();
             foreach (var required in policy?.RequiredFiles ?? [])
             {

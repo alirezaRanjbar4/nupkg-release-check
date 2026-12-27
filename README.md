@@ -51,7 +51,7 @@ Use the expected commit from the trusted build context. An archive's own metadat
 
 | Code | Check | Default severity |
 | --- | --- | --- |
-| `NRC001` | Invalid ZIP, unsafe/duplicate/case-colliding paths, package or entry-count limit | Error |
+| `NRC001` | Invalid ZIP, unsafe/duplicate/case-colliding paths, file/directory conflicts, package or entry-count limit | Error |
 | `NRC002` | Exactly one root nuspec; bounded well-formed XML; unambiguous ID/version fields | Error |
 | `NRC003` | Supplied ID/version expectations | Error |
 | `NRC004` | Supplied full Git hash, or missing commit metadata | Error for mismatch; warning if missing without an expectation |

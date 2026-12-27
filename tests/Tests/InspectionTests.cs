@@ -30,6 +30,28 @@ public sealed class InspectionTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("docs", "docs/guide.md")]
+    [InlineData("docs/folder/page.txt", "DOCS/folder")]
+    [InlineData("GUIDES", "guides/deep/page.txt")]
+    [InlineData("bad//", "unrelated.txt")]
+    public void FileDirectoryConflictsOrRepeatedSeparatorsFailBeforePayloadInspection(string first, string second)
+    {
+        var path = Package(extra: [(first, []), (second, [])]);
+        var before = File.ReadAllBytes(path);
+        var report = Inspector.Inspect(path);
+        Assert.Contains(report.Diagnostics, item => item.Code == "NRC001" && item.Severity == "error");
+        Assert.Equal(0, report.MarkdownFilesChecked);
+        Assert.Equal(before, File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public void ExplicitDirectoryAfterItsChildrenRemainsValid()
+    {
+        var path = Package(extra: [("docs/guide.md", []), ("docs/notes.txt", []), ("docs/", [])]);
+        Assert.Empty(Inspector.Inspect(path).Diagnostics);
+    }
+
     [Fact]
     public void ValidPackageMatchesExpectationsAndPreservesBytes()
     {
