@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Report NRC001 when a file conflicts with an implied parent directory, including case variants. Reject repeated trailing separators and continue to accept valid directory entries.
+
 ## 0.2.0 — 2026-11-24
 
 - Add opt-in strict schema-1 `--policy` JSON for exact required file paths and optional expected SHA-256, validated before package inspection.
